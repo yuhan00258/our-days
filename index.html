@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F8DFC8">
+<meta name="apple-mobile-web-app-title" content="我們的日子">
+<title>我們的日子</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='5' width='24' height='23' rx='3' fill='%23FFFDF8' stroke='%234B3A31' stroke-width='2'/%3E%3Cpath d='M4 12h24V8a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3z' fill='%23C9552B'/%3E%3Ccircle cx='13' cy='20' r='3' fill='%23C9552B'/%3E%3Ccircle cx='19' cy='20' r='3' fill='%232F6480'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+:root{
+  --apricot:#F8DFC8; --paper:#FFFDF8; --line:#E3CDB8; --ink:#4B3A31; --soft:#7A6253;
+  --kaki:#B94A22; --kaki-bg:#FBE5D8; --ai:#2F6480; --ai-bg:#DFEBEE; --matcha:#5F7438; --matcha-bg:#E9EED8;
+  --display:"Huninn","PingFang TC","Hiragino Maru Gothic ProN","Noto Sans TC","Noto Sans CJK TC",sans-serif;
+  --body:"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--apricot);color:var(--ink);font:16px/1.7 var(--body);min-height:100dvh;overflow-wrap:anywhere}
+h1,h2,h3,p,ul{margin:0;padding:0}
+ul{list-style:none}
+h1,h2,h3,.disp{font-family:var(--display);font-weight:400;line-height:1.35}
+h2{font-size:21px}
+h3{font-size:17px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ai);outline-offset:2px}
+input,textarea,select{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:6px;padding:10px 12px;min-height:46px}
+textarea{resize:vertical;min-height:88px;line-height:1.7}
+label{display:block;font-size:14px;color:var(--soft)}
+label>input,label>textarea,label>select{margin-top:4px;color:var(--ink);font-size:16px}
+.btn{background:var(--ink);color:#fff;border-radius:6px;padding:9px 20px;font-family:var(--display)}
+.btn.quiet{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn:disabled{opacity:.5}
+.link{color:var(--ai);text-decoration:underline;text-underline-offset:4px;font-size:14px}
+.link.danger{color:var(--kaki)}
+.muted{color:var(--soft);font-size:14px}
+.row{display:flex;gap:10px;align-items:center}
+.row.between{justify-content:space-between}
+.stack{display:grid;gap:14px}
+.stack>*,.two>*{min-width:0}
+.a{--who:var(--kaki);--whobg:var(--kaki-bg)} .b{--who:var(--ai);--whobg:var(--ai-bg)}
+.who{color:var(--who);font-family:var(--display)}
+
+#app{max-width:640px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.top h1{font-size:20px}
+.icon{width:44px;height:44px;display:grid;place-items:center}
+.icon svg,nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.notice{background:var(--ink);color:#fff;padding:10px 14px;border-radius:6px;margin-bottom:16px;font-size:14px}
+.notice button{min-height:32px;color:#FFD9BD;text-decoration:underline;text-underline-offset:4px;font-size:14px}
+section.view{display:grid;gap:30px}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:12px}
+.sheet{background:var(--paper);border-radius:4px;padding:16px}
+
+/* 日曆 */
+.cal{background:var(--paper);border-radius:4px;text-align:center;position:relative;max-width:340px;width:88%;margin:10px auto 0;box-shadow:0 3px 0 #fff,0 4px 0 var(--line),0 7px 0 #fff,0 8px 0 var(--line)}
+.cal .bind{background:var(--kaki);color:#fff;border-radius:4px 4px 0 0;padding:16px 18px 7px;display:flex;justify-content:space-between;font-family:var(--display);position:relative}
+.cal .bind:before,.cal .bind:after{content:"";position:absolute;top:-9px;width:9px;height:22px;border-radius:5px;background:var(--ink)}
+.cal .bind:before{left:24%}.cal .bind:after{right:24%}
+.cal .in{padding:16px 14px 20px}
+.cal .num{font:400 clamp(80px,27vw,124px)/1.05 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.cal .num.long{font-size:clamp(66px,21vw,98px)}
+.cal .cap{font-family:var(--display);font-size:18px}
+.cal .foot{border-top:1.5px dashed var(--line);margin-top:12px;padding-top:12px;font-size:14px;color:var(--soft)}
+
+/* 車票 */
+.ticket{display:grid;grid-template-columns:1fr auto;width:100%;text-align:left;background:var(--ai-bg);color:#1F4A60;border-radius:4px;-webkit-mask:radial-gradient(circle 8px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 8px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 8px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 8px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.ticket>div{padding:16px 14px 16px 24px;min-width:0}
+.ticket .rest{border-left:2px dashed #8FB0BE;padding:16px 24px 16px 16px;text-align:center;display:grid;align-content:center;min-width:112px}
+.ticket .place{font:400 21px/1.35 var(--display)}
+.ticket .rest b{font:400 34px/1.1 var(--display)}
+.ticket small{font-size:14px}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mood{background:var(--paper);border-top:4px solid var(--who);border-radius:0 0 4px 4px;padding:12px;text-align:center;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.mood .em{font-size:40px;line-height:1.3;display:block}
+.moods{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.moods button{border-radius:6px;padding:6px 0;font-size:14px;line-height:1.4;border:1.5px solid var(--line);background:#fff}
+.moods button span{display:block;font-size:28px}
+.moods button[aria-pressed=true]{border-color:var(--ink);background:var(--kaki-bg)}
+.days li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1.5px dashed var(--line);align-items:baseline}
+.days li:last-child{border:0}
+.days b{font:400 17px var(--display);white-space:nowrap}
+
+/* 留言 */
+.chat{display:grid;gap:14px}
+.msg{max-width:84%;justify-self:start}
+.msg.me{justify-self:end}
+.msg .txt{background:var(--whobg);border-left:4px solid var(--who);padding:9px 14px;border-radius:0 6px 6px 0;white-space:pre-wrap}
+.msg.me .txt{border-left:0;border-right:4px solid var(--who);border-radius:6px 0 0 6px}
+.meta{font-size:13px;color:var(--soft);display:flex;gap:10px;align-items:center;min-height:28px}
+.msg.me .meta{justify-content:flex-end}
+.meta .link{min-height:28px;font-size:13px}
+.composer{display:flex;gap:8px;align-items:flex-end}
+.composer textarea{min-height:46px;height:46px}
+.composer .btn{flex:none;min-height:46px}
+
+/* 分頁籤 */
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--ink)}
+.tabs button{flex:1;font-family:var(--display);padding:8px 4px;border-radius:6px 6px 0 0}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+
+.list li{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:4px;border-bottom:1.5px dashed var(--line);padding:6px 0;position:relative}
+.list li:last-child{border:0}
+.check{width:44px;height:44px;display:grid;place-items:center}
+.check i{width:25px;height:25px;border:2px solid var(--who);border-radius:5px;display:block}
+.done .check i{border-radius:50%;border-color:var(--kaki);position:relative;transform:rotate(-12deg) scale(1.3)}
+.done .check i:after{content:"成";font:400 14px/21px var(--display);color:var(--kaki);position:absolute;inset:0;text-align:center}
+.done .t{color:var(--soft);text-decoration:line-through}
+
+.q{font:400 22px/1.5 var(--display)}
+.ans{border-left:4px solid var(--who);background:var(--whobg);padding:9px 14px;white-space:pre-wrap}
+details summary{cursor:pointer;font-family:var(--display);min-height:44px;display:flex;align-items:center}
+details summary:before{content:"＋";margin-right:8px}
+details[open] summary:before{content:"－"}
+.picks{display:grid;gap:12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair button,.pair span{border:1.5px solid var(--line);background:#fff;border-radius:6px;padding:9px 6px;text-align:center;font-size:15px;line-height:1.5;display:block}
+.pair button[aria-pressed=true]{background:var(--matcha);border-color:var(--matcha);color:#fff}
+.pair .same{background:var(--matcha-bg);border-color:var(--matcha)}
+.pair small{display:block;font-size:13px}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--ink);max-width:290px;margin:0 auto;border:4px solid var(--ink);border-radius:4px}
+.board button{aspect-ratio:1;background:var(--paper);display:grid;place-items:center}
+.board button.win{background:var(--matcha-bg)}
+.board svg{width:58%;fill:none;stroke:var(--who);stroke-width:4;stroke-linecap:round}
+
+/* 照片 */
+.wall{columns:2;column-gap:12px}
+.ph{break-inside:avoid;margin:0 0 12px;background:var(--paper);padding:7px 7px 9px;border-radius:2px;display:block;width:100%;text-align:left}
+.ph img{width:100%;display:block;background:var(--line)}
+.ph span{display:block;font-size:14px;line-height:1.5;margin-top:6px}
+@media(min-width:560px){.wall{columns:3}}
+.entry{background:var(--paper) linear-gradient(#0000 31px,#EADBCB 31px) 0 14px/100% 32px;padding:14px 16px 8px 20px;border-left:4px solid var(--who);line-height:32px;border-radius:0 4px 4px 0}
+.entry .date{height:32px;font-size:14px;color:var(--soft);display:flex;justify-content:space-between;gap:8px}
+.entry h3{line-height:32px;font-size:19px}
+.entry p{white-space:pre-wrap}
+.entry .link{min-height:32px}
+.empty{text-align:center;padding:22px 12px;color:var(--soft)}
+
+nav{position:fixed;inset:auto 0 0;background:var(--paper);border-top:2px solid var(--ink);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:640px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav button{padding:8px 0 6px;font-size:13px;line-height:1.3;display:grid;justify-items:center;gap:2px;color:var(--soft);position:relative}
+nav button[aria-current=page]{color:var(--kaki);font-weight:600}
+nav .dot{position:absolute;top:7px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--kaki)}
+
+dialog{border:0;padding:0;background:var(--paper);color:var(--ink);border-radius:6px;width:min(540px,calc(100vw - 24px));max-height:88dvh;overflow:auto}
+dialog::backdrop{background:rgba(75,58,49,.6)}
+dialog .in{padding:18px}
+dialog img{width:100%;max-height:62dvh;object-fit:contain;display:block;background:var(--ink)}
+#toast{position:fixed;top:auto;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));margin:auto;width:fit-content;max-width:480px;background:var(--ink);color:#fff;border-radius:6px;padding:10px 18px;z-index:20;border:0}
+.login{max-width:380px;margin:9vh auto 0;display:grid;gap:22px}
+@media(prefers-reduced-motion:no-preference){
+  .check:active i{transform:scale(.85)}
+  .done .check i{animation:stamp .25s ease-out}
+  @keyframes stamp{from{transform:rotate(-12deg) scale(2);opacity:0}}
+}
+</style>
+<script>window.addEventListener('error',function(e){if(/config\.js/.test(e.filename||''))window.__configError=true});</script>
+<script src="config.js"></script>
+</head>
+<body>
+<div id="app"><p class="empty">載入中…</p></div>
+<div id="toast" role="status" popover="manual" hidden></div>
+<dialog id="dlg" aria-label="詳細內容"></dialog>
+
+<script type="module">
+/* ====== 想自己加題目，改這裡就好 ====== */
+const QUESTIONS=['今天最想跟對方分享的一件小事是什麼？','第一次見到對方時，心裡想的是什麼？','對方做過哪件事讓你偷偷感動很久？','如果明天一起放假，你想怎麼過？','最近哪一刻特別想念對方？','對方的哪個小習慣很可愛？','你們之間最好笑的回憶是哪一個？','下次約會你想吃什麼？','你覺得自己最像哪種動物？對方呢？','想一起學會的一件事是什麼？','有哪一首歌會讓你想到對方？','小時候的夢想是什麼？','什麼時候你會覺得被好好愛著？','最近有什麼事讓你有點煩？','如果可以一起住在任何城市一個月，會選哪裡？','對方穿什麼樣子你最喜歡？','今天過得如何？用一種天氣來形容。','想對一年前的我們說什麼？','十年後的某個早晨，你希望是什麼樣子？','你最想重溫哪一次約會？','對方的哪個優點，他自己可能不知道？','最近看過最推薦的影片或書是什麼？','吵架的時候，你最希望對方怎麼做？','你的理想週末早餐有哪些東西？','有什麼事是你一直想試但還沒試的？','如果我們養一隻寵物，要取什麼名字？','收過最喜歡的禮物是什麼？','今天想謝謝對方什麼？','你覺得我們最有默契的時候是？','什麼味道會讓你覺得安心？','想帶對方去的一個祕密地點是？','如果交換身體一天，你會先做什麼？','你最近學到的一件事是什麼？','哪個節日你最想一起過？怎麼過？','對方說過哪句話你一直記得？','你最想聽到對方說什麼？','這個月想一起完成什麼？','疲累的時候，怎樣最能讓你充電？','如果我們開一家店，會賣什麼？','此刻想傳給對方的三個字是？'];
+const PAIRS=[['貓','狗'],['山上','海邊'],['早起','熬夜'],['火鍋','燒肉'],['看電影','逛展覽'],['夏天','冬天'],['在家約會','出門約會'],['鹹食','甜點'],['咖啡','茶'],['傳訊息','講電話'],['計畫好','隨興走'],['飛機','火車'],['自己煮','吃餐廳'],['擁抱','牽手'],['日出','日落'],['溫泉','遊樂園'],['拉麵','壽司'],['漫畫','小說'],['先道歉','等冷靜'],['驚喜','事先說'],['珍奶','水果茶'],['城市','鄉下'],['露營','飯店'],['唱歌','桌遊'],['雨天','晴天'],['香菜可以','香菜不行'],['拍很多照','用眼睛看'],['巧克力','草莓'],['睡左邊','睡右邊'],['恐怖片','愛情片'],['早餐','宵夜'],['夜市','百貨公司'],['手寫卡片','實用禮物'],['跳舞','畫畫'],['吃辣','不吃辣'],['泡澡','淋浴'],['過去','未來'],['冰淇淋','布丁'],['走路','騎車'],['安靜陪伴','一直聊天']];
+const MOODS=[['😊','開心'],['🥰','想你'],['😌','平靜'],['🤩','期待'],['😴','好累'],['😢','難過'],['😤','生氣'],['😵‍💫','焦慮']];
+
+/* ====== 工具 ====== */
+const $=(s,r=document)=>r.querySelector(s), app=$('#app'), dlg=$('#dlg');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const img=s=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s||'')?s:'';
+const p2=n=>String(n).padStart(2,'0');
+const key=(d=new Date())=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const dayNo=k=>{const[y,m,d]=k.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const fromNo=n=>{const d=new Date(n*864e5);return[d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()]};
+const pretty=k=>{const[y,m,d]=k.split('-').map(Number);return`${y}年${m}月${d}日`};
+const time=ms=>{const d=new Date(ms),t=`${p2(d.getHours())}:${p2(d.getMinutes())}`;return key(d)===key()?t:`${d.getMonth()+1}/${d.getDate()} ${t}`};
+const uidNew=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
+let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;if(e.showPopover){try{e.hidePopover()}catch{}try{e.showPopover()}catch{}}clearTimeout(toastT);toastT=setTimeout(()=>{try{e.hidePopover?.()}catch{}e.hidden=true},4000)}
+function errText(e){const c=e?.code||'';
+  if(c.includes('permission-denied'))return'沒有讀寫權限。請檢查 Firestore 規則裡的兩個 Email 是否正確。';
+  if(c.includes('resource-exhausted'))return'今天的免費用量已用完，明天會自動恢復。';
+  if(/invalid-credential|wrong-password|user-not-found/.test(c))return'Email 或密碼不正確。';
+  if(c.includes('invalid-email'))return'Email 格式不正確。';
+  if(c.includes('too-many-requests'))return'嘗試太多次了，請過幾分鐘再試。';
+  if(c.includes('network')||c.includes('unavailable'))return'網路連不上，請檢查連線後再試。';
+  if(/api-key|configuration-not-found|operation-not-allowed/.test(c))return'Firebase 設定有誤，請檢查 config.js，並確認已啟用 Email/Password 登入。';
+  if(c.includes('not-found'))return'找不到資料庫，請確認已在 Firebase 建立 Firestore。';
+  return e?.message||'發生未知錯誤，請再試一次。'}
+const run=p=>Promise.resolve(p).catch(e=>{console.error(e);toast(errText(e))});
+
+/* ====== 資料層：預覽模式 ====== */
+function demoStore(){
+  const K='our-days-demo-v1';let db;
+  try{db=JSON.parse(ls.get(K))}catch{}
+  if(!db){const now=Date.now(),t=key(),y=key(new Date(now-864e5)),start=key(new Date(now-519*864e5));
+    db={profiles:{a:{name:'小春'},b:{name:'小夏'}},settings:{main:{startDate:start,meetAt:now+4*864e5+3*36e5,meetPlace:'台北車站'}},
+    anniversaries:{x:{name:'小夏生日',date:'2001-'+key(new Date(now+23*864e5)).slice(5),yearly:true,createdAt:1}},
+    messages:{m1:{uid:'b',text:'到家了嗎？今天路上好冷',createdAt:now-54e5},m2:{uid:'a',text:'到了！剛煮好熱湯',createdAt:now-5e6}},
+    moods:{[t+'_b']:{uid:'b',date:t,emoji:'🥰',label:'想你',note:'再四天就見面了',createdAt:now}},
+    todos:{t1:{uid:'a',kind:'todo',text:'訂週末的餐廳',done:false,createdAt:now-3},t2:{uid:'b',kind:'todo',text:'買車票',done:true,createdAt:now-4},w1:{uid:'b',kind:'wish',text:'一起去看北海道的雪',done:false,createdAt:now-2}},
+    answers:{},picks:{},games:{},photos:{},photoFull:{},
+    diary:{d1:{uid:'a',date:y,title:'巷口的麵包店',body:'排了二十分鐘的隊，買到最後兩個紅豆麵包。\n一人一個，邊走邊吃。',createdAt:now-864e5}}}}
+  const subs=new Set();
+  const list=(c,o)=>{let r=Object.entries(db[c]||{}).map(([id,d])=>({...d,id}));if(o.order)r.sort((a,b)=>b[o.order]-a[o.order]);return o.limit?r.slice(0,o.limit):r};
+  const fire=c=>{subs.forEach(s=>{if(!c||s.c===c)s.cb(list(s.c,s.o))})};
+  const save=c=>{if(!ls.set(K,JSON.stringify(db)))toast('預覽模式的空間滿了，這筆資料重新整理後會消失。');fire(c)};
+  addEventListener('storage',e=>{if(e.key===K&&e.newValue){db=JSON.parse(e.newValue);fire()}});
+  return{demo:true,me:'a',
+    watch(c,o,cb){const s={c,o,cb};subs.add(s);queueMicrotask(()=>subs.has(s)&&cb(list(c,o)));return()=>subs.delete(s)},
+    async set(c,id,d){(db[c]??={})[id]={...(db[c][id]||{}),...d};save(c)},
+    async del(c,id){delete db[c]?.[id];save(c)},
+    async get(c,id){return db[c]?.[id]||null}}
+}
+
+/* ====== 資料層：Firebase 同步 ====== */
+async function cloud(cfg){
+  const v='https://www.gstatic.com/firebasejs/12.17.1/firebase-';
+  const[A,U,F]=await Promise.all([import(v+'app.js'),import(v+'auth.js'),import(v+'firestore.js')]);
+  const fa=A.initializeApp(cfg),auth=U.getAuth(fa);
+  const db=F.initializeFirestore(fa,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
+  return{
+    onAuth:cb=>U.onAuthStateChanged(auth,cb),
+    login:(e,p)=>U.signInWithEmailAndPassword(auth,e,p),
+    reset:e=>U.sendPasswordResetEmail(auth,e),
+    store:uid=>({me:uid,logout:()=>U.signOut(auth),
+      watch(c,o,cb){const q=[];if(o.order)q.push(F.orderBy(o.order,'desc'));if(o.limit)q.push(F.limit(o.limit));
+        return F.onSnapshot(F.query(F.collection(db,c),...q),s=>cb(s.docs.map(d=>({...d.data(),id:d.id}))),e=>{console.error(e);if(S)toast(errText(e))})},
+      set:(c,id,d)=>F.setDoc(F.doc(db,c,id),d,{merge:true}),
+      del:(c,id)=>F.deleteDoc(F.doc(db,c,id)),
+      get:async(c,id)=>{const s=await F.getDoc(F.doc(db,c,id));return s.exists()?s.data():null}})}
+}
+
+/* ====== 狀態 ====== */
+let S=null,D={},ready={},stops={},tab='home',sub={list:'todo',play:'ask',mem:'photo'},lim={},today=key(),asked=false;
+const SRC={profiles:{},settings:{},games:{},anniversaries:{order:'createdAt'},messages:{order:'createdAt',limit:80},moods:{order:'createdAt',limit:40},todos:{order:'createdAt',limit:300},answers:{order:'createdAt',limit:120},picks:{order:'createdAt',limit:20},photos:{order:'createdAt',limit:40},diary:{order:'createdAt',limit:40}};
+const me=()=>S.me;
+const other=()=>(D.profiles||[]).map(p=>p.id).filter(i=>i!==S.me).sort()[0]||null;
+const nameOf=u=>(D.profiles||[]).find(p=>p.id===u)?.name||(u===S.me?'我':'另一半');
+const cls=u=>{const ids=(D.profiles||[]).map(p=>p.id).sort();const i=ids.indexOf(u);return i>0||(i<0&&u!==S.me)?'b':'a'};
+const conf=()=>(D.settings||[]).find(x=>x.id==='main')||{};
+const find=(c,u,d=today)=>(D[c]||[]).find(x=>x.uid===u&&x.date===d);
+function watch(c){stops[c]?.();const o={...SRC[c]};if(lim[c])o.limit=lim[c];
+  stops[c]=S.watch(c,o,r=>{D[c]=r;ready[c]=true;
+    if(!asked&&ready.profiles&&ready.settings&&!D.profiles.find(p=>p.id===S.me)){asked=true;settings()}
+    paint()})}
+function start(store){stopAll();S=store;asked=false;shell();Object.keys(SRC).forEach(watch)}
+function stopAll(){Object.values(stops).forEach(f=>f());stops={};D={};ready={};lim={};S=null;if(dlg.open)dlg.close()}
+
+/* ====== 畫面骨架 ====== */
+const ICON={home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',chat:'<path d="M4 5h16v11H11l-5 4v-4H4z"/>',list:'<path d="M4 6l1.5 1.5L8 5M11 6.5h9M4 13l1.5 1.5L8 12M11 13.5h9M5 20h.01M11 20h9"/>',play:'<path d="M9.5 9.5a2.6 2.6 0 1 1 3.8 2.3c-.9.5-1.3 1-1.3 2M12 17h.01"/><circle cx="12" cy="12" r="9"/>',mem:'<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M4 16l5-5 4 4 2.5-2.5L20 17"/><circle cx="15.5" cy="9" r="1.2"/>'};
+const NAV=[['home','首頁'],['chat','留言'],['list','清單'],['play','問答'],['mem','回憶']];
+const tabs=(g,a)=>`<div class="tabs" role="tablist">${a.map(([k,t])=>`<button role="tab" data-act="sub" data-g="${g}" data-k="${k}" aria-selected="${sub[g]===k}">${t}</button>`).join('')}</div>`;
+function shell(){
+  app.innerHTML=`<header class="top"><h1 id="names"></h1><button class="icon" data-act="settings" aria-label="設定"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button></header>
+  <div id="notice"></div><main id="main"></main>
+  <nav aria-label="主選單"><div>${NAV.map(([k,t])=>`<button data-act="tab" data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${t}</button>`).join('')}</div></nav>`;
+  build()}
+const VIEW={
+home:()=>`<section class="view"><div id="cal"></div><div id="meet"></div>
+  <div><div class="head"><h2>今天的心情</h2></div><div id="mood" class="two"></div></div>
+  <div><div class="head"><h2>今日一問</h2></div><div id="hq"></div></div>
+  <div><div class="head"><h2>重要的日子</h2><button class="link" data-act="annNew">新增日子</button></div><div class="sheet"><ul id="days" class="days"></ul></div></div></section>`,
+chat:()=>`<section class="view" style="gap:18px"><h2>留言板</h2><form class="composer" data-form="msg"><textarea name="text" rows="1" maxlength="2000" aria-label="留言內容" placeholder="寫點什麼給${esc(nameOf(other()))}" required></textarea><button class="btn">送出</button></form><div id="msgs" class="chat"></div></section>`,
+list:()=>`<section class="view" style="gap:16px">${tabs('list',[['todo','共同待辦'],['wish','願望清單']])}
+  <form class="composer" data-form="todo"><input name="text" maxlength="200" aria-label="新增項目" placeholder="${sub.list==='todo'?'要一起完成的事':'想一起實現的願望'}" required><button class="btn">新增</button></form><div id="todos"></div></section>`,
+play:()=>`<section class="view" style="gap:18px">${tabs('play',[['ask','每日一問'],['match','默契考驗'],['ox','圈圈叉叉']])}${{
+  ask:`<div class="sheet stack"><p class="q" id="q"></p><form data-form="ans" id="ansF" class="stack" hidden><textarea name="text" maxlength="2000" aria-label="你的回答" placeholder="寫下你的回答" required></textarea><div><button class="btn">送出回答</button></div><p class="muted">兩個人都回答後，才會看到彼此的答案。</p></form><div id="ansV" class="stack"></div></div><details><summary>以前的問答</summary><div id="past" class="stack"></div></details>`,
+  match:`<div class="stack"><p>每天五題二選一，看看你們今天有多合拍。</p><div id="match" class="picks"></div></div>`,
+  ox:`<div id="ox" class="stack"></div>`}[sub.play]}</section>`,
+mem:()=>`<section class="view" style="gap:18px">${tabs('mem',[['photo','照片牆'],['diary','日記']])}${sub.mem==='photo'
+  ?`<div><label class="btn" id="upL" style="display:inline-block;color:#fff;font-size:16px;cursor:pointer" tabindex="0" role="button">上傳照片<input id="up" type="file" accept="image/*" multiple hidden></label></div><div id="photos"></div>`
+  :`<div><button class="btn" data-act="diaryNew">寫日記</button></div><div id="diary" class="stack"></div>`}</section>`};
+function build(){if(!S)return;$('#main').innerHTML=VIEW[tab]();
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.k===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));paint()}
+
+/* ====== 更新內容（不會清掉正在輸入的字） ====== */
+const put=(id,h)=>{const e=$('#'+id);if(e&&e._h!==h){e._h=h;e.innerHTML=h}};
+function countdown(ms){const m=Math.ceil((ms-Date.now())/6e4);if(m<=0)return null;const d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?[d,'天',h?`又 ${h} 小時`:'整']:h?[h,'小時',m%60?`又 ${m%60} 分`:'整']:[m,'分鐘','快到了']}
+function nextDates(){const t=dayNo(today),out=[],s=conf().startDate;
+  const yearly=(k)=>{const[y,m,d]=k.split('-').map(Number);for(let yy=+today.slice(0,4);yy<=+today.slice(0,4)+1;yy++){const dd=Math.min(d,new Date(Date.UTC(yy,m,0)).getUTCDate()),n=Math.round(Date.UTC(yy,m-1,dd)/864e5);if(n>=t&&yy>=y)return[n,yy-y]}return[dayNo(k),0]};
+  if(s&&dayNo(s)<=t){const passed=t-dayNo(s)+1,h=Math.ceil(passed/100)*100;out.push({n:dayNo(s)+h-1,name:`在一起第 ${h} 天`});const[n,y]=yearly(s);if(y>0)out.push({n,name:`交往 ${y} 週年`});else{const[yy,m,d]=s.split('-');const k=`${+yy+1}-${m}-${d}`;out.push({n:yearly(k)[0],name:'交往 1 週年'})}}
+  (D.anniversaries||[]).forEach(a=>out.push({n:a.yearly?yearly(a.date)[0]:dayNo(a.date),name:a.name,id:a.id}));
+  return out.sort((a,b)=>(a.n<t)-(b.n<t)||a.n-b.n)}
+const question=()=>QUESTIONS[dayNo(today)%QUESTIONS.length];
+const mark=(u)=>u===[me(),other()].filter(Boolean).sort()[0]?'<circle cx="16" cy="16" r="11"/>':'<path d="M6 6l20 20M26 6L6 26"/>';
+const WIN=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const more=c=>(D[c]||[]).length>=(lim[c]||SRC[c].limit)?`<div style="text-align:center;margin-top:12px"><button class="link" data-act="more" data-c="${c}">載入更早的內容</button></div>`:'';
+const wait=(c,h)=>ready[c]?h():'<p class="empty">載入中…</p>';
+
+function paint(){if(!S)return;
+  const o=other(),m=me(),pair=[m,o||'?'];
+  put('names',o?`<span class="${cls(m)}"><span class="who">${esc(nameOf(m))}</span></span> 與 <span class="${cls(o)}"><span class="who">${esc(nameOf(o))}</span></span>`:'我們的日子');
+  put('notice',S.demo?`<div class="notice">${window.__configError?'config.js 的內容有錯，請確認只貼了 firebaseConfig 那一段。目前是預覽模式。':'預覽模式：資料只存在這台裝置，接上 Firebase 後才會同步。'}<br><button data-act="swap">切換成${esc(nameOf(o))}的畫面</button></div>`:'');
+  const last=(D.messages||[]).find(x=>x.uid!==m);const seen=+ls.get('seen_'+m)||0;
+  if(tab==='chat'&&last&&last.createdAt>seen)ls.set('seen_'+m,last.createdAt);
+  const cb=$('nav [data-k=chat]'),un=tab!=='chat'&&last&&last.createdAt>seen;$('.dot',cb)?.remove();if(un)cb.insertAdjacentHTML('beforeend','<span class="dot" role="img" aria-label="有新留言"></span>');
+
+  if(tab==='home'){
+    const s=conf().startDate,now=new Date(),n=s?dayNo(today)-dayNo(s)+1:null;
+    put('cal',`<div class="cal"><div class="bind"><span>${now.getFullYear()}年</span><span>${now.getMonth()+1}月${now.getDate()}日 星期${'日一二三四五六'[now.getDay()]}</span></div><div class="in">${n===null?`<p class="cap" style="padding:22px 0 14px">${ready.settings?'你們從哪一天開始？':'載入中…'}</p>${ready.settings?'<button class="btn" data-act="settings">設定在一起的日期</button>':''}`:n>0?`<p class="cap">在一起第</p><p class="num${n>9999?' long':''}">${n}</p><p class="cap">天</p><p class="foot">從 ${pretty(s)} 開始</p>`:`<p class="cap">距離在一起還有</p><p class="num">${1-n}</p><p class="cap">天</p>`}</div></div>`);
+    const c=conf(),cd=c.meetAt&&countdown(c.meetAt);
+    let t='';if(c.meetAt){const d=new Date(c.meetAt);t=`${d.getMonth()+1}月${d.getDate()}日（${'日一二三四五六'[d.getDay()]}）${p2(d.getHours())}:${p2(d.getMinutes())}`}
+    const same=c.meetAt&&key(new Date(c.meetAt))===today;
+    put('meet',`<button class="ticket" data-act="settings"><div><small>下次見面</small><p class="place">${c.meetAt&&(cd||same)?esc(c.meetPlace||'老地方'):'還沒約好'}</p><small>${c.meetAt&&(cd||same)?t:'點這裡設定時間和地點'}</small></div><div class="rest">${cd?`<small>還有</small><span><b>${cd[0]}</b> ${cd[1]}</span><small>${cd[2]}</small>`:same?'<b style="font-size:24px">就是<br>今天</b>':'<b style="font-size:22px">待定</b>'}</div></button>`);
+    put('mood',pair.map(u=>{const x=find('moods',u);return u===m?`<button class="mood ${cls(u)}" data-act="mood"><span class="who">${esc(nameOf(u))}</span><span class="em">${x?esc(x.emoji):'＋'}</span>${x?esc(x.label):'選擇心情'}${x?.note?`<span class="muted">${esc(x.note)}</span>`:''}</button>`:`<div class="mood ${cls(u)}"><span class="who">${esc(nameOf(u))}</span><span class="em">${x?esc(x.emoji):'…'}</span>${x?esc(x.label):'還沒選'}${x?.note?`<span class="muted">${esc(x.note)}</span>`:''}</div>`}).join(''));
+    const a1=find('answers',m),a2=o&&find('answers',o);
+    put('hq',`<div class="sheet stack"><p class="disp" style="font-size:19px">${esc(a1?.q||a2?.q||question())}</p><div class="row between"><span class="muted">${a1&&a2?'兩個人都回答了':a1?`等${esc(nameOf(o))}回答`:a2?`${esc(nameOf(o))}已經回答，換你了`:'還沒有人回答'}</span><button class="btn" data-act="goAsk">${a1?'看回答':'去回答'}</button></div></div>`);
+    const td=dayNo(today),nd=nextDates();
+    put('days',nd.map(x=>{const[y,mo,d]=fromNo(x.n),k=x.n-td;return`<li><span>${esc(x.name)}<br><span class="muted">${y}年${mo}月${d}日${x.id?` <button class="link" data-act="annEdit" data-id="${esc(x.id)}" style="min-height:28px;margin-left:6px" aria-label="編輯${esc(x.name)}">編輯</button>`:''}</span></span><b>${k===0?'就是今天':k>0?`還有 ${k} 天`:`${-k} 天前`}</b></li>`}).join('')||'<li class="muted">設定在一起的日期後，百日和週年會自動出現。</li>');
+  }
+  if(tab==='chat')put('msgs',wait('messages',()=>D.messages.length?D.messages.map(x=>`<div class="msg ${cls(x.uid)} ${x.uid===m?'me':''}"><div class="txt">${esc(x.text)}</div><div class="meta"><span class="who">${esc(nameOf(x.uid))}</span><span>${time(x.createdAt)}</span>${x.uid===m?`<button class="link" data-act="del" data-c="messages" data-id="${esc(x.id)}">刪除</button>`:''}</div></div>`).join('')+more('messages'):'<p class="empty">還沒有留言，寫下第一句話吧。</p>'));
+  if(tab==='list')put('todos',wait('todos',()=>{const r=D.todos.filter(x=>x.kind===sub.list).sort((a,b)=>a.done-b.done);return r.length?`<ul class="list sheet">${r.map(x=>`<li class="${cls(x.uid)} ${x.done?'done':''}"><button class="check" data-act="check" data-id="${esc(x.id)}" aria-label="${x.done?'取消完成':'標記完成'}：${esc(x.text)}"><i></i></button><span class="t">${esc(x.text)}</span><button class="link" data-act="del" data-c="todos" data-id="${esc(x.id)}">刪除</button></li>`).join('')}</ul><p class="muted" style="margin-top:8px">方框顏色代表是誰加的，完成後會蓋章。</p>`:`<p class="empty">${sub.list==='todo'?'目前沒有待辦。':'把想一起做的事寫下來，實現後一起蓋章。'}</p>`}));
+  if(tab==='play'){
+    if(sub.play==='ask'){const a=find('answers',m),b=o&&find('answers',o);put('q',esc(a?.q||b?.q||question()));$('#ansF').hidden=!ready.answers||!!a;
+      const box=(u,x)=>`<div class="ans ${cls(u)}"><span class="who">${esc(nameOf(u))}</span>\n${esc(x.text)}</div>`;
+      put('ansV',a?box(m,a)+(b?box(o,b):`<p class="muted">等${esc(nameOf(o))}回答後，答案就會出現在這裡。</p>`):b?`<p class="muted">${esc(nameOf(o))}已經回答了，你回答後就能看到。</p>`:'');
+      const by={};(D.answers||[]).forEach(x=>{if(x.date<today)(by[x.date]??=[]).push(x)});
+      put('past',Object.keys(by).sort().reverse().filter(k=>by[k].length>1).map(k=>`<div class="sheet stack"><p><span class="muted">${pretty(k)}</span><br><span class="disp">${esc(by[k][0].q)}</span></p>${by[k].map(x=>box(x.uid,x)).join('')}</div>`).join('')||'<p class="muted">兩個人都回答過的問題會收在這裡。</p>')}
+    if(sub.play==='match'){const a=find('picks',m),b=o&&find('picks',o),st=dayNo(today)*5,qs=a?.qs?JSON.parse(a.qs):b?.qs?JSON.parse(b.qs):[0,1,2,3,4].map(i=>PAIRS[(st+i)%PAIRS.length]);window._qs=qs;
+      if(!ready.picks)put('match','<p class="empty">載入中…</p>');
+      else if(!a)put('match',qs.map((q,i)=>`<div class="pair" role="group" aria-label="第 ${i+1} 題">${q.map((t,j)=>`<button data-act="pick" data-i="${i}" data-j="${j}" aria-pressed="${draft[i]===j}">${esc(t)}</button>`).join('')}</div>`).join('')+`<div><button class="btn" data-act="pickSend" ${[0,1,2,3,4].every(i=>draft[i]!=null)?'':'disabled'}>送出選擇</button></div>`);
+      else if(!b)put('match',`<p class="sheet">你已經選好了，等${esc(nameOf(o))}選完就會公布結果。</p>`);
+      else{const hit=qs.filter((_,i)=>a.picks[i]===b.picks[i]).length;put('match',`<p class="q">今天有 ${hit} 題選得一樣${hit===5?'，太有默契了！':hit>=3?'，很合拍。':'，剛好多認識對方一點。'}</p>`+qs.map((q,i)=>`<div class="pair">${[[m,a],[o,b]].map(([u,x])=>`<span class="${a.picks[i]===b.picks[i]?'same':''} ${cls(u)}"><small class="who">${esc(nameOf(u))}</small>${esc(q[x.picks[i]])}</span>`).join('')}</div>`).join(''))}}
+    if(sub.play==='ox'){const g=game();
+      put('ox',!ready.games?'<p class="empty">載入中…</p>':!o?'<p class="empty">等另一半登入並填好暱稱後，就可以一起玩。</p>':`<p class="q" style="text-align:center" role="status">${g.win?`${esc(nameOf(g.win))}贏了！`:g.full?'平手！':g.turn===m?'輪到你了':`等${esc(nameOf(g.turn))}下棋`}</p><div class="board">${g.cells.map((u,i)=>`<button class="${u?cls(u):''} ${g.line?.includes(i)?'win':''}" data-act="ox" data-i="${i}" aria-label="第 ${i+1} 格${u?'，'+esc(nameOf(u)):'，空的'}">${u?`<svg viewBox="0 0 32 32" aria-hidden="true">${mark(u)}</svg>`:''}</button>`).join('')}</div><p style="text-align:center">${esc(nameOf(m))} ${g.score[m]||0} 勝，${esc(nameOf(o))} ${g.score[o]||0} 勝</p>${g.win||g.full?'<div style="text-align:center"><button class="btn" data-act="oxNew">再玩一局</button></div>':''}`)}
+  }
+  if(tab==='mem'){
+    if(sub.mem==='photo')put('photos',wait('photos',()=>D.photos.length?`<div class="wall">${D.photos.map(x=>`<button class="ph" data-act="photo" data-id="${esc(x.id)}"><img src="${img(x.thumb)}" width="${+x.w||4}" height="${+x.h||3}" style="height:auto" alt="${esc(x.caption||'照片')}"><span>${esc(x.caption||pretty(x.date))}</span></button>`).join('')}</div>${more('photos')}`:'<p class="empty">還沒有照片，上傳第一張合照吧。</p>'));
+    else put('diary',wait('diary',()=>D.diary.length?[...D.diary].sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt-a.createdAt).map(x=>`<article class="entry ${cls(x.uid)}"><div class="date"><span>${pretty(x.date)}　<span class="who">${esc(nameOf(x.uid))}</span></span>${x.uid===m?`<button class="link" data-act="diaryEdit" data-id="${esc(x.id)}">編輯</button>`:''}</div>${x.title?`<h3>${esc(x.title)}</h3>`:''}<p>${esc(x.body)}</p></article>`).join('')+more('diary'):'<p class="empty">還沒有日記。兩個人寫的都會放在這裡。</p>'))
+  }
+}
+let draft={};
+function game(){const r=(D.games||[]).find(x=>x.id==='ox')||{},cells=r.cells||Array(9).fill('');let win=null,line=null;
+  for(const l of WIN)if(cells[l[0]]&&l.every(i=>cells[i]===cells[l[0]])){win=cells[l[0]];line=l}
+  return{cells,win,line,full:cells.every(Boolean),turn:r.turn||[me(),other()].sort()[0],first:r.first||[me(),other()].sort()[0],score:r.score||{}}}
+
+/* ====== 對話框 ====== */
+function open(h){dlg.innerHTML=`<div class="in">${h}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
+const foot=(t='儲存',extra='')=>`<div class="row between"><div class="row"><button class="btn">${t}</button><button type="button" class="btn quiet" data-act="close">取消</button></div>${extra}</div>`;
+const delBtn=(c,id)=>`<button type="button" class="link danger" data-act="del" data-c="${c}" data-id="${esc(id)}" data-close="1">刪除</button>`;
+let base={};
+function settings(){const c=base=conf(),d=c.meetAt?new Date(c.meetAt):null,mine=(D.profiles||[]).find(p=>p.id===me());
+  open(`<form data-form="settings" class="stack"><h2>${mine?'設定':'先認識一下'}</h2><label>你的暱稱<input name="name" maxlength="12" required value="${esc(mine?.name||'')}"></label><label>在一起的日期<input name="start" type="date" value="${esc(c.startDate||'')}"></label><label>下次見面時間<input name="meet" type="datetime-local" value="${d?`${key(d)}T${p2(d.getHours())}:${p2(d.getMinutes())}`:''}"></label><label>見面地點<input name="place" maxlength="30" value="${esc(c.meetPlace||'')}"></label><p class="muted">暱稱只改你自己的，日期和見面資訊兩個人共用。</p>${foot('儲存設定',S.logout?'<button type="button" class="link" data-act="logout">登出</button>':'')}</form>`)}
+function annDlg(a){open(`<form data-form="ann" data-id="${esc(a?.id||'')}" class="stack"><h2>${a?'編輯日子':'新增日子'}</h2><label>名稱<input name="name" maxlength="30" required value="${esc(a?.name||'')}" placeholder="例如：對方的生日"></label><label>日期<input name="date" type="date" required value="${esc(a?.date||'')}"></label><label>提醒方式<select name="yearly"><option value="1">每年重複</option><option value="" ${a&&!a.yearly?'selected':''}>只有這一次</option></select></label>${foot('儲存日子',a?delBtn('anniversaries',a.id):'')}</form>`)}
+let dDraft=null;
+function diaryDlg(x){const v=x||dDraft||{};open(`<form data-form="diary" data-id="${esc(x?.id||'')}" class="stack"><h2>${x?'編輯日記':'寫日記'}</h2><label>日期<input name="date" type="date" required value="${esc(v.date||today)}"></label><label>標題（可不填）<input name="title" maxlength="60" value="${esc(v.title||'')}"></label><label>內容<textarea name="body" required maxlength="20000" style="min-height:200px">${esc(v.body||'')}</textarea></label>${foot('儲存日記',x?delBtn('diary',x.id):'')}</form>`)}
+dlg.addEventListener('close',()=>{const f=$('form[data-form=diary]',dlg);if(f&&!f.dataset.id&&!f.dataset.saved)dDraft=Object.fromEntries(new FormData(f));dlg.innerHTML=''});
+let mSel=null;
+function moodDlg(){const x=find('moods',me());mSel=x?MOODS.findIndex(q=>q[0]===x.emoji):null;
+  open(`<form data-form="mood" class="stack"><h2>今天的心情</h2><div class="moods">${MOODS.map(([e,t],i)=>`<button type="button" data-act="mSel" data-i="${i}" aria-pressed="${i===mSel}"><span>${e}</span>${t}</button>`).join('')}</div><label>想說的話（可不填）<input name="note" maxlength="60" value="${esc(x?.note||'')}"></label>${foot('儲存心情')}</form>`)}
+async function photoDlg(id){const x=D.photos.find(p=>p.id===id);if(!x)return;
+  open(`<div class="stack"><img id="big" src="${img(x.thumb)}" alt="${esc(x.caption||'照片')}"><p class="muted">${pretty(x.date)}，${esc(nameOf(x.uid))}上傳</p><form data-form="cap" data-id="${esc(id)}" class="stack"><label>照片說明<input name="caption" maxlength="80" value="${esc(x.caption||'')}"></label>${foot('儲存說明',delBtn('photos',id))}</form></div>`);
+  const f=await run(S.get('photoFull',id)),b=$('#big');if(f&&b&&$('form[data-form=cap]',dlg)?.dataset.id===id)b.src=img(f.data)}
+
+/* ====== 照片壓縮 ====== */
+function load(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error(`「${file.name}」無法讀取，請改用 JPG 或 PNG。`))};i.src=u})}
+function shrink(i,max,limit){let q=.82,s=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight));
+  for(;;){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*s));c.height=Math.max(1,Math.round(i.naturalHeight*s));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',q);if(d.length<=limit)return{d,w:c.width,h:c.height};if(q>.55)q-=.12;else s*=.8}}
+async function upload(files){const inp=$('#up'),lab=$('#upL');inp.disabled=true;let n=0;
+  for(const f of files){toast(`正在上傳第 ${++n} 張，共 ${files.length} 張`);
+    try{const i=await load(f),full=shrink(i,1400,6e5),th=shrink(i,440,6e4),id=uidNew(),st=S;
+      await st.set('photoFull',id,{data:full.d,uid:st.me});await st.set('photos',id,{uid:st.me,thumb:th.d,w:th.w,h:th.h,caption:'',date:key(new Date(f.lastModified||Date.now())),createdAt:Date.now()});toast('照片已上傳')}
+    catch(e){console.error(e);toast(errText(e))}}
+  inp.disabled=false;inp.value=''}
+
+/* ====== 操作 ====== */
+const go=t=>{tab=t;build();scrollTo(0,0)};
+const ACT={
+  tab:b=>go(b.dataset.k), sub:b=>{sub[b.dataset.g]=b.dataset.k;build();$(`[data-act=sub][data-k=${b.dataset.k}]`)?.focus({preventScroll:true})}, goAsk(){sub.play='ask';go('play')},
+  settings, close:()=>dlg.close(), mood:moodDlg, annNew:()=>annDlg(), annEdit:b=>annDlg(D.anniversaries.find(a=>a.id===b.dataset.id)),
+  diaryNew:()=>diaryDlg(), diaryEdit:b=>diaryDlg(D.diary.find(a=>a.id===b.dataset.id)), photo:b=>photoDlg(b.dataset.id),
+  mSel(b){mSel=+b.dataset.i;dlg.querySelectorAll('.moods button').forEach(x=>x.setAttribute('aria-pressed',x===b))},
+  more(b){const c=b.dataset.c;lim[c]=(lim[c]||SRC[c].limit)*2;watch(c)},
+  check(b){const x=D.todos.find(t=>t.id===b.dataset.id);if(x)run(S.set('todos',x.id,{done:!x.done}))},
+  del(b){if(!b.dataset.sure){b.dataset.sure=1;const t=b.textContent;b.textContent='確定刪除？';b.classList.add('danger');setTimeout(()=>{if(b.isConnected){b.textContent=t;delete b.dataset.sure}},4000);return}
+    const{c,id,close}=b.dataset;run(S.del(c,id));if(c==='photos')run(S.del('photoFull',id));if(close){const f=$('form',dlg);if(f)f.dataset.saved=1;dlg.close()}toast('已刪除')},
+  pick(b){draft[b.dataset.i]=+b.dataset.j;paint()},
+  pickSend(){const id=today+'_'+me();run(S.set('picks',id,{uid:me(),date:today,picks:[0,1,2,3,4].map(i=>draft[i]),qs:JSON.stringify(window._qs),createdAt:Date.now()}));draft={}},
+  ox(b){const g=game(),i=+b.dataset.i,o=other();if(g.win||g.full||g.cells[i])return;if(g.turn!==me())return toast(`還沒輪到你，等${nameOf(o)}下棋。`);
+    const cells=[...g.cells];cells[i]=me();const w=WIN.some(l=>l.every(k=>cells[k]===me())),score={...g.score};if(w)score[me()]=(score[me()]||0)+1;run(S.set('games','ox',{cells,turn:o,first:g.first,score}))},
+  oxNew(){const g=game(),n=g.first===me()?other():me();run(S.set('games','ox',{cells:Array(9).fill(''),first:n,turn:n}))},
+  swap(){S.me=S.me==='a'?'b':'a';draft={};dDraft=null;build();toast(`現在是${nameOf(S.me)}的畫面`)},
+  logout(){dDraft=null;draft={};dlg.close();run(S.logout())},
+  async forgot(){const e=$('[name=email]').value.trim();if(!e)return toast('請先填寫 Email，再按忘記密碼。');try{await C.reset(e);toast('如果這個 Email 有帳號，重設信會寄過去。')}catch(x){toast(errText(x))}},
+  reload:()=>location.reload()
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)ACT[b.dataset.act](b)});
+document.addEventListener('keydown',e=>{if(e.target.id==='upL'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();$('#up').click()}});
+document.addEventListener('change',e=>{if(e.target.id==='up'&&e.target.files.length)upload([...e.target.files])});
+const FORM={
+  msg(v,f){run(S.set('messages',uidNew(),{uid:me(),text:v.text,createdAt:Date.now()}));f.reset()},
+  todo(v,f){run(S.set('todos',uidNew(),{uid:me(),kind:sub.list,text:v.text,done:false,createdAt:Date.now()}));f.reset()},
+  ans(v,f){const q=$('#q').textContent;run(S.set('answers',today+'_'+me(),{uid:me(),date:today,q,text:v.text,createdAt:Date.now()}));f.reset()},
+  mood(v){if(mSel==null||mSel<0)return toast('先選一個心情。');const[emoji,label]=MOODS[mSel];run(S.set('moods',today+'_'+me(),{uid:me(),date:today,emoji,label,note:v.note,createdAt:Date.now()}));dlg.close()},
+  settings(v){run(S.set('profiles',me(),{name:v.name}));const c=base,/* 只寫入這次真的改過的欄位，避免蓋掉對方的設定 */meetAt=v.meet?new Date(v.meet).getTime():null,n={};
+    if(v.start!==(c.startDate||''))n.startDate=v.start;if(v.place!==(c.meetPlace||''))n.meetPlace=v.place;if(Math.floor((meetAt||0)/6e4)!==Math.floor((c.meetAt||0)/6e4))n.meetAt=meetAt;
+    if(Object.keys(n).length)run(S.set('settings','main',n));dlg.close();toast('設定已儲存')},
+  ann(v,f){const id=f.dataset.id;run(S.set('anniversaries',id||uidNew(),{name:v.name,date:v.date,yearly:!!v.yearly,...(id?{}:{createdAt:Date.now()})}));dlg.close()},
+  diary(v,f){const id=f.dataset.id;f.dataset.saved=1;if(!id)dDraft=null;run(S.set('diary',id||uidNew(),{date:v.date,title:v.title,body:v.body,...(id?{}:{uid:me(),createdAt:Date.now()})}));dlg.close();toast('日記已儲存')},
+  cap(v,f){run(S.set('photos',f.dataset.id,{caption:v.caption}));dlg.close()},
+  async login(v,f){const b=$('.btn',f);b.disabled=true;b.textContent='登入中…';try{await C.login(v.email,f.password.value)}catch(e){toast(errText(e));b.disabled=false;b.textContent='登入'}}
+};
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();const v={};new FormData(f).forEach((x,k)=>v[k]=typeof x==='string'?x.trim():x);
+  for(const k of['text','name','body'])if(k in v&&!v[k])return toast('內容不能是空白。');FORM[f.dataset.form](v,f)});
+setInterval(()=>{if(!S)return;if(today!==key()){today=key();draft={}}paint()},2e4);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S){today=key();paint()}});
+
+/* ====== 啟動 ====== */
+let C=null;
+function loginView(){app.innerHTML=`<div class="login"><div class="cal"><div class="bind"><span>我們的日子</span><span>只給兩個人</span></div><div class="in"><p class="cap" style="padding:8px 0">翻開今天這一頁</p></div></div><form data-form="login" class="stack"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>密碼<input name="password" type="password" autocomplete="current-password" required></label><button class="btn">登入</button><button type="button" class="link" data-act="forgot">忘記密碼</button></form></div>`}
+const cfg=typeof firebaseConfig!=='undefined'&&firebaseConfig;
+if(cfg&&cfg.apiKey&&cfg.projectId){
+  try{C=await cloud(cfg);C.onAuth(u=>{if(u)start(C.store(u.uid));else{stopAll();tab='home';loginView()}})}
+  catch(e){console.error(e);app.innerHTML=`<div class="empty stack"><p>連不上 Firebase。請檢查網路，或確認 config.js 的內容。</p><div><button class="btn" data-act="reload">重新載入</button></div></div>`}
+}else start(demoStore());
+</script>
+</body>
+</html>
